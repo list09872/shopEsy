@@ -1,7 +1,7 @@
 # Shop Tracker
 
 Inventory, billing and expense tracking for small shops.
-Live demo: https://YOUR-URL.vercel.app
+Live demo: https://trackspace-iota.vercel.app/
 (Backend runs on a free tier and may take up to a minute to wake up.)
 
 ## Features
