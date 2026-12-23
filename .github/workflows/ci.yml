@@ -64,7 +64,7 @@ jobs:
   # -----------------------------
 
   backend:
-    name: Backend - Install and Syntax Check
+    name: Backend - Test and Syntax Check
 
     runs-on: ubuntu-latest
 
