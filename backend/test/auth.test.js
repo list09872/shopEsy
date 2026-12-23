@@ -2,6 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
+import jwt from "jsonwebtoken";
+import auth from "../middleware/auth.js";
 
 // Set a test-only secret before importing the Express app.
 process.env.JWT_SECRET ??= "shopsy-test-secret";
@@ -38,3 +40,80 @@ for (const route of protectedRoutes) {
   });
 }
 
+test("authentication middleware accepts a valid JWT", () => {
+  const token = jwt.sign(
+    { id: 1, email: "test@example.com" },
+    process.env.JWT_SECRET,
+    { expiresIn: "1h" }
+  );
+
+  const req = {
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
+  };
+
+  const res = {
+    statusCode: null,
+    body: null,
+
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+
+    json(data) {
+      this.body = data;
+      return this;
+    },
+  };
+
+  let nextCalled = false;
+
+  auth(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, true);
+  assert.equal(req.user.id, 1);
+  assert.equal(req.user.email, "test@example.com");
+});
+
+test("authentication middleware rejects an expired JWT", () => {
+  const token = jwt.sign(
+    { id: 1 },
+    process.env.JWT_SECRET,
+    { expiresIn: -1 }
+  );
+
+  const req = {
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
+  };
+
+  const res = {
+    statusCode: null,
+    body: null,
+
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+
+    json(data) {
+      this.body = data;
+      return this;
+    },
+  };
+
+  let nextCalled = false;
+
+  auth(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.error, "Invalid or expired token");
+});
