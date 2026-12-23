@@ -101,3 +101,6 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+
+      - name: Run backend tests
+        run: npm test
